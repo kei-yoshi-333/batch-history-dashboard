@@ -1,7 +1,11 @@
 # Batch History Dashboard
 
-定期バッチの実行結果を可視化するサーバーレスダッシュボードです。 EventBridge によるスケジュール実行、Lambda によるバッチ処理と結果取得 API、DynamoDB によるデータ保存、S3 + CloudFront によるフロントエンド配信までを一貫して構築しました。
-単に画面を表示するだけではなく、**「定期実行される処理の結果を保存し、API 経由で取得し、ブラウザで確認できる」** という、実務でもよくある運用監視・履歴確認のユースケースを意識して設計しています。
+定期バッチの実行結果を可視化するサーバーレスダッシュボードです。
+EventBridge によるスケジュール実行、Lambda によるバッチ処理と結果取得 API、DynamoDB によるデータ保存、S3 + CloudFront によるフロントエンド配信までを一貫して構築しました。
+
+単に画面を表示するだけではなく
+**「定期実行される処理の結果を保存し、API 経由で取得し、ブラウザで確認できる」**
+という実務でもよくある運用監視・履歴確認のユースケースを意識して設計しています。
 
 ---
 
@@ -20,7 +24,9 @@
 ## 構成図
 
 本アプリケーションでは、**フロントエンド配信**、**結果取得 API**、**定期バッチ実行** を分離した構成を採用しています。
-ユーザーは CloudFront 経由で S3 に配置したフロントエンドを読み込みますブラウザ上の JavaScript が API Gateway の /status を呼び出し、Lambda（batch-status-api）経由で DynamoDB の結果を取得しますEventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッチ実行結果を DynamoDB に保存します
+
+ユーザーは CloudFront 経由で S3 に配置したフロントエンドを読み込みますブラウザ上の JavaScript が API Gateway の /status を呼び出し、Lambda（batch-status-api）経由で DynamoDB の結果を取得します。
+EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッチ実行結果を DynamoDB に保存します。
 ![構成図](images/architecture.png)
 
 ---
@@ -29,6 +35,7 @@
 
 技術選定の詳細は以下の ADR に記載しています。
 [ADR-001: サーバーレスアーキテクチャの採用](docs/adr/001-use-serverless-architecture.md)
+
 [ADR-002: 実行結果保存先として DynamoDB を採用する](docs/adr/002-use-dynamodb.md)
 
 ---
@@ -37,7 +44,13 @@
 
 ### AWS
 
-LambdaDynamoDBAPI Gateway (HTTP API)EventBridgeS3CloudFrontIAMCloudWatch Logs
+Lambda
+-DynamoDB
+-API Gateway (HTTP API)
+-EventBridge
+-S3CloudFront
+-IAM
+-CloudWatch Logs
 
 ### 開発
 
@@ -57,7 +70,7 @@ batch_namestatusduration_msexecuted_atmessage
 
 ### 3. API による結果取得
 
-API Gateway を通してバッチ結果を取得できます。
+API Gatewayを通してバッチ結果を取得できます。
 GET /status
 
 ### 4. ダッシュボード表示
@@ -70,9 +83,15 @@ GET /status
 ## 技術選定の理由（アーキテクチャ設計）
 
 本アプリケーションでは、定期実行されるバッチ処理と、その履歴確認機能を低コストかつ低運用負荷で実現するため、サーバーレス構成を採用しました。
+
 常時稼働するサーバーを用意するよりも、必要なタイミングで処理を実行するイベント駆動型の構成が今回の要件に適していると判断しています。
+
 主な選定理由は以下の通りです。
-EventBridge により定期実行をシンプルに実現できるLambda によりサーバー管理なしでバッチ処理と API を実装できるDynamoDB によりシンプルな実行履歴データを保存できるAPI Gateway により結果取得 API を容易に公開できるS3 + CloudFront により低コストかつ高速にフロントエンドを配信できる構成全体を AWS マネージドサービスで揃えることで、責務分離と拡張性を確保できる
+EventBridge により定期実行をシンプルに実現できるLambda によりサーバー管理なしでバッチ処理と API を実装できるDynamoDB によりシンプルな実行履歴データを保存できる。
+API Gateway により結果取得 API を容易に公開できる。
+S3 + CloudFront により低コストかつ高速にフロントエンドを配信できる。
+構成全体を AWS マネージドサービスで揃えることで、責務分離と拡張性を確保できる。
+
 また、フロント配信、データ取得、定期更新を分けることで、以下の責務分離を意識しました。
 CloudFront + S3: フロントエンド配信API Gateway + Lambda: 結果取得 APIEventBridge + Lambda: 定期バッチ実行DynamoDB: 共通データストア
 
@@ -114,7 +133,9 @@ S3 + CloudFront
 実装初期に、Lambda デプロイ時のサイズ制限によりそのままではデプロイできない問題が発生しました。
 そのため、以下の対応を行いました。
 不要ファイルの削除デプロイ構成の見直し実装方法の調整
-この過程で、単に実装するだけでなく、**クラウドサービス固有の制約を理解しながら構成を見直す** 必要があることを学びました。
+この過程で、単に実装するだけでなく、
+**クラウドサービス固有の制約を理解しながら構成を見直す** 
+必要があることを学びました。
 
 ### IAM 権限エラーの解決
 
