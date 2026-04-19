@@ -17,15 +17,17 @@ EventBridge によるスケジュール実行、Lambda によるバッチ処理�
 
 本アプリケーションは、定期的に実行されるバッチ処理の結果を保存し、ブラウザから一覧で確認できるダッシュボードです。
 以下のような実務上のニーズを想定して作成しました。
-バッチが正常に動いているか確認したい失敗した処理をすぐ把握したい実行履歴を一覧で確認したいバッチ更新処理と結果取得処理を分離したい
+・バッチが正常に動いているか確認したい失敗した処理をすぐ把握したい
+・実行履歴を一覧で確認したいバッチ更新処理と結果取得処理を分離したい
 
 ---
 
 ## 構成図
 
-本アプリケーションでは、**フロントエンド配信**、**結果取得 API**、**定期バッチ実行** を分離した構成を採用しています。
+また、本アプリケーションでは、**フロントエンド配信**、**結果取得 API**、**定期バッチ実行** を分離した構成を採用しています。
 
-ユーザーは CloudFront 経由で S3 に配置したフロントエンドを読み込みますブラウザ上の JavaScript が API Gateway の /status を呼び出し、Lambda（batch-status-api）経由で DynamoDB の結果を取得します。
+ユーザーは CloudFront 経由で S3 に配置したフロントエンドを読み込みます。
+ブラウザ上の JavaScript が API Gateway の /status を呼び出し、Lambda（batch-status-api）経由で DynamoDB の結果を取得します。
 EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッチ実行結果を DynamoDB に保存します。
 ![構成図](images/architecture.png)
 
@@ -44,13 +46,13 @@ EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッ�
 
 ### AWS
 
-Lambda
--DynamoDB
--API Gateway (HTTP API)
--EventBridge
--S3CloudFront
--IAM
--CloudWatch Logs
+Lambda  
+-DynamoDB  
+-API Gateway (HTTP API)  
+-EventBridge  
+-S3CloudFront  
+-IAM  
+-CloudWatch Logs  
 
 ### 開発
 
@@ -88,12 +90,16 @@ GET /status
 
 主な選定理由は以下の通りです。
 EventBridge により定期実行をシンプルに実現できるLambda によりサーバー管理なしでバッチ処理と API を実装できるDynamoDB によりシンプルな実行履歴データを保存できる。
-API Gateway により結果取得 API を容易に公開できる。
-S3 + CloudFront により低コストかつ高速にフロントエンドを配信できる。
+
+API Gateway により結果取得 API を容易に公開できる。  
+S3 + CloudFront により低コストかつ高速にフロントエンドを配信できる。  
 構成全体を AWS マネージドサービスで揃えることで、責務分離と拡張性を確保できる。
 
 また、フロント配信、データ取得、定期更新を分けることで、以下の責務分離を意識しました。
-CloudFront + S3: フロントエンド配信API Gateway + Lambda: 結果取得 APIEventBridge + Lambda: 定期バッチ実行DynamoDB: 共通データストア
+CloudFront + S3: フロントエンド配信
+API Gateway + Lambda: 結果取得
+APIEventBridge + Lambda: 定期バッチ実行
+DynamoDB: 共通データストア
 
 ---
 
@@ -146,7 +152,10 @@ AccessDeniedException が発生したため、CloudWatch Logs を確認しなが
 
 ## 今後の改善予定
 
-## Terraform による IaC 化GitHub Actions による CI/CDエラー通知（SNS / Slack）バッチ履歴の検索機能ステータスのグラフ表示API と CloudFront の接続経路整理による構成改善
+Terraform による IaC 化  
+GitHub Actions による CI/CD
+エラー通知（SNS / Slack）
+バッチ履歴の検索機能ステータスのグラフ表示API と CloudFront の接続経路整理による構成改善
 
 ## セットアップ方法
 
