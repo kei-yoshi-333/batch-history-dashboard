@@ -25,21 +25,7 @@ d2wglfkgeq0dmy.cloudfront.net
 
 ## 構成図
 
-CloudFront  
-↓  
-S3 (frontend)
-
-API Gateway  
-↓  
-Lambda (batch-status-api)  
-↓  
-DynamoDB  
-
-EventBridge  
-↓  
-Lambda (batch-runner-py)  
-↓  
-DynamoDB  
+![構成図](images/architecture.png)
 
 ---
 
