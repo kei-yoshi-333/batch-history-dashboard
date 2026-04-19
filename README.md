@@ -118,14 +118,6 @@ S3 + CloudFront により低コストかつ高速にフロントエンドを配�
 - batch-status-api :dynamodb:Scan
 機能ごとに権限を分けることで、ロールの責務を明確にしています。
 
-### フロントとバックエンドの分離
-
-以下の構成を採用しました。
-- Backend:API Gateway + Lambda
--Frontend:S3 + CloudFront
-これにより、以下を実現しました。
-フロントとバックエンドを独立して管理可能静的配信と API を責務分離できるCloudFront による高速表示将来的な拡張に対応しやすい構成
-
 ---
 
 ## 苦労した点
