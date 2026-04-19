@@ -25,6 +25,14 @@ d2wglfkgeq0dmy.cloudfront.net
 
 ## 構成図
 
+本アプリケーションでは、フロントエンド配信、結果取得API、定期バッチ実行を分離した構成を採用しています。
+
+- ユーザーは CloudFront 経由で S3 に配置したフロントエンドを読み込みます
+
+- ブラウザ上の JavaScript が API Gateway の `/status` を呼び出し、Lambda（batch-status-api）経由で DynamoDB の結果を取得します
+
+- EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッチ実行結果を DynamoDB に保存します
+
 ![構成図](images/architecture.png)
 
 ---
