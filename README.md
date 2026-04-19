@@ -16,9 +16,9 @@ EventBridge によるスケジュール実行、Lambda によるバッチ処理�
 ## 概要
 
 本アプリケーションは、定期的に実行されるバッチ処理の結果を保存し、ブラウザから一覧で確認できるダッシュボードです。
-以下のような実務上のニーズを想定して作成しました。
-・バッチが正常に動いているか確認したい失敗した処理をすぐ把握したい
-・実行履歴を一覧で確認したいバッチ更新処理と結果取得処理を分離したい
+以下のような実務上のニーズを想定して作成しました。  
+- バッチが正常に動いているか確認したい失敗した処理をすぐ把握したい  
+- 実行履歴を一覧で確認したいバッチ更新処理と結果取得処理を分離したい  
 
 ---
 
@@ -36,9 +36,9 @@ EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッ�
 ## ADR
 
 技術選定の詳細は以下の ADR に記載しています。
-[ADR-001: サーバーレスアーキテクチャの採用](docs/adr/001-use-serverless-architecture.md)
+- [ADR-001: サーバーレスアーキテクチャの採用](docs/adr/001-use-serverless-architecture.md)
 
-[ADR-002: 実行結果保存先として DynamoDB を採用する](docs/adr/002-use-dynamodb.md)
+- [ADR-002: 実行結果保存先として DynamoDB を採用する](docs/adr/002-use-dynamodb.md)
 
 ---
 
@@ -46,13 +46,13 @@ EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッ�
 
 ### AWS
 
-Lambda  
--DynamoDB  
--API Gateway (HTTP API)  
--EventBridge  
--S3CloudFront  
--IAM  
--CloudWatch Logs  
+- Lambda  
+- DynamoDB  
+- API Gateway (HTTP API)  
+- EventBridge  
+- S3CloudFront  
+- IAM  
+- CloudWatch Logs  
 
 ### 開発
 
@@ -96,10 +96,10 @@ S3 + CloudFront により低コストかつ高速にフロントエンドを配�
 構成全体を AWS マネージドサービスで揃えることで、責務分離と拡張性を確保できる。
 
 また、フロント配信、データ取得、定期更新を分けることで、以下の責務分離を意識しました。
-CloudFront + S3: フロントエンド配信
-API Gateway + Lambda: 結果取得
-APIEventBridge + Lambda: 定期バッチ実行
-DynamoDB: 共通データストア
+- CloudFront + S3: フロントエンド配信
+- API Gateway + Lambda: 結果取得
+- APIEventBridge + Lambda: 定期バッチ実行
+- DynamoDB: 共通データストア
 
 ---
 
@@ -114,19 +114,15 @@ DynamoDB: 共通データストア
 ### IAM の最小権限設定
 
 各 Lambda に対して必要最小限の権限のみを付与しました。
-batch-runner-py
-dynamodb:PutItem
-batch-status-api
-dynamodb:Scan
+- batch-runner-py :dynamodb:PutItem
+- batch-status-api :dynamodb:Scan
 機能ごとに権限を分けることで、ロールの責務を明確にしています。
 
 ### フロントとバックエンドの分離
 
 以下の構成を採用しました。
-Backend:
-API Gateway + Lambda
-Frontend:
-S3 + CloudFront
+- Backend:API Gateway + Lambda
+-Frontend:S3 + CloudFront
 これにより、以下を実現しました。
 フロントとバックエンドを独立して管理可能静的配信と API を責務分離できるCloudFront による高速表示将来的な拡張に対応しやすい構成
 
@@ -152,10 +148,10 @@ AccessDeniedException が発生したため、CloudWatch Logs を確認しなが
 
 ## 今後の改善予定
 
-Terraform による IaC 化  
-GitHub Actions による CI/CD
-エラー通知（SNS / Slack）
-バッチ履歴の検索機能ステータスのグラフ表示API と CloudFront の接続経路整理による構成改善
+- Terraform による IaC 化  
+- GitHub Actions による CI/CD
+- エラー通知（SNS / Slack）  
+- バッチ履歴の検索機能ステータスのグラフ表示API と CloudFront の接続経路整理による構成改善
 
 ## セットアップ方法
 
