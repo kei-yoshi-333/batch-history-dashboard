@@ -7,7 +7,7 @@ EventBridge による定期実行、Lambda によるバッチ処理、DynamoDB �
 
 ## URL
 
-https://あなたのCloudFrontURL.cloudfront.net
+d2wglfkgeq0dmy.cloudfront.net
 
 ---
 
