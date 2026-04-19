@@ -56,7 +56,7 @@ EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッ�
 
 ### 開発
 
-## Python（Lambda）JavaScriptHTML / CSSGitGitHub
+## Python（Lambda）/JavaScript/HTML / CSS/Git/GitHub
 
 ## 主な機能
 
