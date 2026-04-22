@@ -63,22 +63,18 @@ EventBridge が一定間隔で Lambda（batch-runner-py）を起動し、バッ�
 ### 1. バッチの定期実行
 
 EventBridge により一定間隔で Lambda を自動実行します。
-rate(5 minutes)
 
 ### 2. バッチ結果の保存
 
 以下の情報を DynamoDB に保存します。
-batch_namestatusduration_msexecuted_atmessage
 
 ### 3. API による結果取得
 
 API Gatewayを通してバッチ結果を取得できます。
-GET /status
 
 ### 4. ダッシュボード表示
 
 ブラウザから以下を確認できます。
-バッチ名実行結果（SUCCESS / FAILED）実行時間実行日時メッセージ
 
 ---
 
